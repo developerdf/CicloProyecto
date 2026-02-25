@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Proyecto - Dashboard Dinámico</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #334155;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .etapa-card {
+            border: none;
+            border-left: 5px solid #3b82f6;
+            margin-bottom: 2rem;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .etapa-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1rem 1.5rem;
+        }
+
+        .etapa-title {
+            color: #1e293b;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .actividad-item {
+            background-color: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .actividad-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge-rol {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .badge-responsable {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .entregable-tag {
+            display: inline-flex;
+            align-items: center;
+            background-color: #f0fdf4;
+            color: #166534;
+            border: 1px solid #dcfce7;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            margin-right: 0.5rem;
+        }
+
+        .filter-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .input-group-custom {
+            position: relative;
+        }
+
+        .input-group-custom input {
+            padding-left: 35px;
+        }
+
+        #empty-state {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-section text-center">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-2">Gestión de Proyectos</h1>
+            <p class="lead opacity-75">Visualización dinámica de etapas, responsables y entregables</p>
+        </div>
+    </header>
+
+    <main class="container mb-5">
+        <!-- Filtros y Buscador -->
+        <div class="filter-container">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Buscar Actividad</label>
+                    <div class="input-group-custom">
+                        <i data-lucide="search" class="search-icon" size="18"></i>
+                        <input type="text" id="searchInput" class="form-control" placeholder="Ej: Diseño, Pruebas, Requisitos...">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Filtrar por Responsable</label>
+                    <select id="responsableFilter" class="form-select">
+                        <option value="all">Todos los responsables</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenedor de Datos -->
+        <div id="projectContainer">
+            <!-- Las etapas se cargarán aquí dinámicamente -->
+        </div>
+
+        <!-- Estado vacío -->
+        <div id="empty-state">
+            <i data-lucide="file-search" size="48" class="text-muted mb-3"></i>
+            <h3 class="text-muted">No se encontraron actividades</h3>
+            <p>Intenta ajustar tus criterios de búsqueda o filtros.</p>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        // Datos extraídos del CSV proporcionado
+        const projectData = [
+            {
+                etapa: "INICIO Y PLANIFICACIÓN",
+                actividades: [
+                    { id: "1.1", nombre: "Definición del alcance del proyecto.", responsable: "Jefe de Proyecto", rol: "Project Manager", entregables: ["Documento de Alcance", "Acta de Constitución del Proyecto"] },
+                    { id: "1.2", nombre: "Estimación de tiempo, costos y recursos.", responsable: "Jefe de Proyecto, Líder Técnico", rol: "Project Manager, Tech Lead", entregables: ["Plan de Proyecto", "Cronograma (Diagrama de Gantt)", "Presupuesto inicial"] },
+                    { id: "1.3", nombre: "Identificación de stakeholders (clientes, usuarios, etc.).", responsable: "Jefe de Proyecto", rol: "Project Manager", entregables: ["Registro de Stakeholders"] }
+                ]
+            },
+            {
+                etapa: "ANÁLISIS Y DISEÑO",
+                actividades: [
+                    { id: "2.1", nombre: "Recopilación de requisitos funcionales y no funcionales.", responsable: "Líder de Producto / Analista de Negocio", rol: "Product Owner / Business Analyst", entregables: ["Especificación de Requisitos de Software (SRS)", "User Stories"] },
+                    { id: "2.2", nombre: "Diseño de la base de datos (tablas de productos, categorías, etc.).", responsable: "Líder Técnico", rol: "Tech Lead / Arquitecto de Software", entregables: ["Diagrama Entidad-Relación (ERD)", "Script de creación de la BD (DDL)"] },
+                    { id: "2.3", nombre: "Diseño de la arquitectura de la solución (capas, patrones MVC).", responsable: "Líder Técnico", rol: "Tech Lead / Arquitecto de Software", entregables: ["Documento de Arquitectura Técnica"] },
+                    { id: "2.4", nombre: "Diseño de la interfaz de usuario (UI) y experiencia de usuario (UX).", responsable: "Diseñador UI/UX", rol: "Diseñador UI/UX", entregables: ["Mockups", "Prototipos interactivos (Figma)", "Guía de Estilos"] }
+                ]
+            },
+            {
+                etapa: "DESARROLLO",
+                actividades: [
+                    { id: "3.1", nombre: "Configuración del entorno de desarrollo y control de versiones.", responsable: "Líder Técnico", rol: "Tech Lead", entregables: ["Repositorio configurado (GitHub/Azure DevOps)", "Entornos Dev/Staging"] },
+                    { id: "3.2", nombre: "Desarrollo del Backend (API, servicios, lógica de negocio).", responsable: "Programador", rol: "Backend Developer", entregables: ["Código fuente del Backend", "Documentación de API (Swagger)"] },
+                    { id: "3.3", nombre: "Desarrollo del Frontend (Vistas, componentes responsivos).", responsable: "Programador", rol: "Frontend Developer", entregables: ["Interfaz web funcional e integrada con API"] }
+                ]
+            },
+            {
+                etapa: "PRUEBAS (QA)",
+                actividades: [
+                    { id: "4.1", nombre: "Elaboración del Plan de Pruebas y casos de prueba.", responsable: "Analista QA", rol: "Tester / QA Engineer", entregables: ["Documento Plan de Pruebas", "Casos de prueba escritos"] },
+                    { id: "4.2", nombre: "Ejecución de pruebas funcionales (unitarias, de integración).", responsable: "Analista QA, Programadores", rol: "Tester / QA Engineer, Programador", entregables: ["Reportes de ejecución de pruebas", "Código de pruebas unitarias"] },
+                    { id: "4.3", nombre: "Reporte y seguimiento de defectos (bugs).", responsable: "Analista QA", rol: "Tester / QA Engineer", entregables: ["Lista de defectos en sistema de seguimiento (Jira/DevOps)"] },
+                    { id: "4.4", nombre: "Corrección de errores reportados.", responsable: "Programador", rol: "Programador", entregables: ["Código corregido y commits"] }
+                ]
+            },
+            {
+                etapa: "DESPLIEGUE (DEPLOYMENT)",
+                actividades: [
+                    { id: "5.1", nombre: "Preparación del entorno de producción (servidor web, BD).", responsable: "Ingeniero DevOps / Líder Técnico", rol: "DevOps Engineer / Tech Lead", entregables: ["Servidor configurado", "Base de datos en producción"] },
+                    { id: "5.2", nombre: "Generación del paquete de despliegue y publicación.", responsable: "Ingeniero DevOps / Líder Técnico", rol: "DevOps Engineer / Tech Lead", entregables: ["Sitio web publicado y accesible"] },
+                    { id: "5.3", nombre: "Realización de pruebas de humo y aceptación (UAT).", responsable: "Jefe de Proyecto, Cliente", rol: "Project Manager, Stakeholder", entregables: ["Acta de Aceptación de Usuario (UAT)"] }
+                ]
+            },
+            {
+                etapa: "CIERRE Y MANTENIMIENTO",
+                actividades: [
+                    { id: "6.1", nombre: "Elaboración de la documentación final del proyecto.", responsable: "Todo el equipo", rol: "Varios", entregables: ["Manual de usuario", "Documentación técnica"] },
+                    { id: "6.2", nombre: "Reunión de lecciones aprendidas.", responsable: "Jefe de Proyecto", rol: "Project Manager", entregables: ["Acta de Lecciones Aprendidas"] },
+                    { id: "6.3", nombre: "Soporte post-lanzamiento y corrección de errores.", responsable: "Equipo de Soporte / Programador", rol: "Soporte Técnico / Programador", entregables: ["Sistema estable en producción"] }
+                ]
+            }
+        ];
+
+        const container = document.getElementById('projectContainer');
+        const searchInput = document.getElementById('searchInput');
+        const responsableFilter = document.getElementById('responsableFilter');
+        const emptyState = document.getElementById('empty-state');
+
+        function init() {
+            populateResponsables();
+            renderData();
+            lucide.createIcons();
+            
+            searchInput.addEventListener('input', renderData);
+            responsableFilter.addEventListener('change', renderData);
+        }
+
+        function populateResponsables() {
+            const responsables = new Set();
+            projectData.forEach(etapa => {
+                etapa.actividades.forEach(act => {
+                    act.responsable.split(',').forEach(r => responsables.add(r.trim()));
+                });
+            });
+
+            Array.from(responsables).sort().forEach(resp => {
+                const option = document.createElement('option');
+                option.value = resp;
+                option.textContent = resp;
+                responsableFilter.appendChild(option);
+            });
+        }
+
+        function renderData() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const filterResp = responsableFilter.value;
+            
+            container.innerHTML = '';
+            let totalFound = 0;
+
+            projectData.forEach(etapa => {
+                const filteredActividades = etapa.actividades.filter(act => {
+                    const matchesSearch = act.nombre.toLowerCase().includes(searchTerm) || 
+                                        act.entregables.some(e => e.toLowerCase().includes(searchTerm));
+                    const matchesResp = filterResp === 'all' || act.responsable.includes(filterResp);
+                    return matchesSearch && matchesResp;
+                });
+
+                if (filteredActividades.length > 0) {
+                    totalFound += filteredActividades.length;
+                    const card = document.createElement('div');
+                    card.className = 'card etapa-card';
+                    
+                    let actividadesHtml = filteredActividades.map(act => `
+                        <div class="actividad-item">
+                            <div class="row align-items-center">
+                                <div class="col-lg-5">
+                                    <div class="d-flex align-items-start">
+                                        <span class="badge bg-primary me-2 mt-1" style="font-size: 0.7rem;">${act.id}</span>
+                                        <div>
+                                            <h6 class="mb-1 fw-bold">${act.nombre}</h6>
+                                            <span class="badge badge-rol me-2">
+                                                <i data-lucide="user-cog" style="width:12px; height:12px;" class="me-1"></i>
+                                                ${act.rol}
+                                            </span>
+                                            <span class="badge badge-responsable">
+                                                <i data-lucide="users" style="width:12px; height:12px;" class="me-1"></i>
+                                                ${act.responsable}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-7 mt-3 mt-lg-0">
+                                    <div class="small text-muted mb-1 fw-semibold">
+                                        <i data-lucide="package" style="width:14px; height:14px;" class="me-1"></i>
+                                        Entregables:
+                                    </div>
+                                    <div class="d-flex flex-wrap">
+                                        ${act.entregables.map(ent => `<span class="entregable-tag">${ent}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    card.innerHTML = `
+                        <div class="etapa-header">
+                            <h5 class="etapa-title">${etapa.etapa}</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            ${actividadesHtml}
+                        </div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+
+            emptyState.style.display = totalFound === 0 ? 'block' : 'none';
+            lucide.createIcons();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
